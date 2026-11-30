@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="regionlock"
+version="1.0.0"
+displayName="RegionLock"
+authors="Axion"
+description='''Protect rectangular regions. Owners can enter freely; other players must pay the configured item cost at the access barrel.'''
+
+[[dependencies.regionlock]]
+modId="forge"
+mandatory=true
+versionRange="[47.4.28,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.regionlock]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.21)"
+ordering="NONE"
+side="BOTH"
