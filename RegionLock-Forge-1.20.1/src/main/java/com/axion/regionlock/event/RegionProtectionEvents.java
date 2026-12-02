@@ -19,6 +19,7 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.event.level.ExplosionEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -74,11 +75,28 @@ public class RegionProtectionEvents {
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onBreak(BlockEvent.BreakEvent event) {
         if (!(event.getLevel() instanceof ServerLevel level)
                 || !(event.getPlayer() instanceof ServerPlayer player)) return;
         BlockPos pos = event.getPos();
+
+        // Check payment-barrel coordinates directly before any region/bounds lookup.
+        // This prevents accessPos being missed when the barrel is outside the claim AABB.
+        for (LockedRegion locked : RegionSavedData.get(level).getRegions()) {
+            if (locked.accessPos.equals(pos)) {
+                if (!locked.owner.equals(player.getUUID())) {
+                    event.setCanceled(true);
+                    deny(player, "Rương thanh toán được bảo vệ, chỉ chủ vùng mới có thể phá!");
+                    return;
+                }
+                RegionSavedData.get(level).removeRegion(locked);
+                player.displayClientMessage(Component.literal(
+                        "§eĐã phá rương và gỡ khóa vùng [" + locked.name + "]."
+                ), true);
+                return;
+            }
+        }
 
         LockedRegion region = ProtectionService.getRegionAt(level, pos);
         if (region == null) return;
