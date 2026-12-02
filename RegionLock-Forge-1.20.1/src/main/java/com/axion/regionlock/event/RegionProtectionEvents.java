@@ -76,8 +76,8 @@ public class RegionProtectionEvents {
 
     @SubscribeEvent
     public static void onBreak(BlockEvent.BreakEvent event) {
-        if (!(event.getLevel() instanceof ServerLevel level)) return;
-        ServerPlayer player = (ServerPlayer) event.getPlayer();
+        if (!(event.getLevel() instanceof ServerLevel level)
+                || !(event.getPlayer() instanceof ServerPlayer player)) return;
         BlockPos pos = event.getPos();
 
         LockedRegion region = ProtectionService.getRegionAt(level, pos);
