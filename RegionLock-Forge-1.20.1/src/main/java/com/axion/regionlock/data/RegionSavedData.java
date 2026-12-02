@@ -1,9 +1,11 @@
 package com.axion.regionlock.data;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -27,15 +29,23 @@ public class RegionSavedData extends SavedData {
         setDirty();
     }
 
-    public LockedRegion getAt(net.minecraft.core.BlockPos pos) {
+    public boolean removeRegion(LockedRegion region) {
+        boolean removed = regions.remove(region);
+        if (removed) setDirty();
+        return removed;
+    }
+
+    public LockedRegion getAt(BlockPos pos) {
         for (LockedRegion region : regions) {
             if (region.accessPos.equals(pos)) return region;
         }
         return null;
     }
 
-    public boolean intersects(net.minecraft.world.phys.AABB box) {
-        for (LockedRegion region : regions) if (region.bounds.intersects(box)) return true;
+    public boolean intersects(AABB box) {
+        for (LockedRegion region : regions) {
+            if (region.bounds.intersects(box)) return true;
+        }
         return false;
     }
 
@@ -51,8 +61,10 @@ public class RegionSavedData extends SavedData {
         RegionSavedData data = new RegionSavedData();
         ListTag list = tag.getList("Regions", 10);
         for (int i = 0; i < list.size(); i++) {
-            try { data.regions.add(LockedRegion.load(list.getCompound(i))); }
-            catch (RuntimeException ignored) {}
+            try {
+                data.regions.add(LockedRegion.load(list.getCompound(i)));
+            } catch (RuntimeException ignored) {
+            }
         }
         return data;
     }
